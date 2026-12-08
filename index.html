@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f43c2">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="多益練習">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>多益閱讀練習</title>
+<meta name="claude:search" content="多益 TOEIC 閱讀練習網頁，包含 Part 5 單句填空、Part 6 段落填空與 Part 7 閱讀測驗的原創選擇題。作答介面像一張畫卡答案卷，交卷後每一題都有逐選項解說、中文翻譯與重點單字，並保留練習紀錄與錯題重練。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday study tool: clear, calm, a little exam-room crisp
+   IDEA the TOEIC answer sheet: blue printed bubbles you fill in with pencil
+   PICTURE the live answer sheet beside each question; the graded sheet on the result page
+   COLOUR white paper, answer-sheet blue as dominant band, graphite pencil, green correct / red wrong
+   TYPE Archivo for numbers and letters + Noto Sans TC for text
+   LAYOUT question left, sticky answer sheet right; phone: question, then sheet below */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1f2029;--mut:#5b5f70;--sheet:#2f43c2;--sheetbg:#eef0fd;--line:#d3d8f3;--card:#ffffff;--pencil:#25252b;--ok:#0d7a53;--okbg:#e2f5ed;--bad:#c0261b;--badbg:#fdeae7;--warn:#9a6200;--on:#ffffff;--flagbg:#fff3d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10121b;--ink:#e9eaf2;--mut:#a3a7b9;--sheet:#8f9cff;--sheetbg:#181c31;--line:#2b3050;--card:#161925;--pencil:#eceef6;--ok:#52d4a3;--okbg:#0f2e27;--bad:#ff8174;--badbg:#391b1a;--warn:#ffc45c;--on:#10121b;--flagbg:#3a2c0c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10121b;--ink:#e9eaf2;--mut:#a3a7b9;--sheet:#8f9cff;--sheetbg:#181c31;--line:#2b3050;--card:#161925;--pencil:#eceef6;--ok:#52d4a3;--okbg:#0f2e27;--bad:#ff8174;--badbg:#391b1a;--warn:#ffc45c;--on:#10121b;--flagbg:#3a2c0c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--sheet);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sheet);color:#fff;padding-block:18px}
+:root .top{color:var(--on)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+.top h1{margin:0;font:800 clamp(24px,3.4vw,34px)/1.05 Archivo,"Noto Sans TC",sans-serif;letter-spacing:-.02em}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.top nav button{background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:8px 18px;min-height:44px;font-weight:500}
+.top nav button.on{background:var(--on);color:var(--sheet);border-color:transparent}
+h2{font:700 clamp(24px,3vw,32px)/1.15 "Noto Sans TC",sans-serif;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.num{font-family:Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.btn{border:0;border-radius:10px;padding:10px 20px;min-height:44px;font-weight:700;background:var(--sheet);color:var(--on)}
+.btn.ghost{background:transparent;color:var(--sheet);border:1.5px solid var(--sheet)}
+.btn.plain{background:var(--sheetbg);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0}
+.mode{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;min-height:44px}
+.mode .bub{grid-row:span 2;margin-top:2px}
+.mode b{font-size:17px}
+.mode span.mut{font-size:14px;line-height:1.45}
+.mode.on{border-color:var(--sheet);background:var(--sheetbg)}
+.mode.on .bub{background:var(--pencil);border-color:var(--pencil);color:var(--bg)}
+.mode:disabled{opacity:.45;cursor:default}
+.cnt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 20px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px}
+.chip.on{border-color:var(--sheet);background:var(--sheet);color:var(--on);font-weight:700}
+.panel{background:var(--sheetbg);border-radius:16px;padding:clamp(16px,2.4vw,24px);border:1px solid var(--line)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.figs div{background:var(--card);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.figs b{display:block;font:800 clamp(24px,3vw,32px)/1.1 Archivo,sans-serif}
+.figs span{font-size:13px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i em{display:block;height:100%;background:var(--sheet);border-radius:6px}
+.bar .num{text-align:right;white-space:nowrap}
+.tips{margin:16px 0 0;padding-left:1.2em;color:var(--mut);font-size:14px}
+/* bubbles */
+.bub{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--sheet);color:var(--sheet);font:700 13px Archivo,sans-serif;background:transparent}
+.bub.fill{background:var(--pencil);border-color:var(--pencil);color:var(--bg)}
+/* quiz */
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:16px}
+.qbar .grow{flex:1}
+.timer{font:700 20px Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.pass{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sheet);border-radius:12px;padding:16px 18px;margin-bottom:16px;max-height:52vh;overflow:auto}
+.pass h4{margin:0 0 8px;font-size:14px;color:var(--sheet)}
+.pass p{margin:0 0 10px}
+.pass .head{font-size:14px;color:var(--mut);white-space:pre-line;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.blank{display:inline-block;min-width:3.6em;text-align:center;border-bottom:2px solid var(--sheet);font:700 14px Archivo,sans-serif;color:var(--sheet);padding:0 4px}
+.blank.cur{background:var(--sheet);color:var(--on);border-radius:4px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.6vw,28px)}
+.qno{font:800 15px Archivo,sans-serif;color:var(--sheet);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font:500 12px "Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mut)}
+.stem{font-size:clamp(18px,2vw,21px);line-height:1.55;margin:12px 0 18px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px}
+.opt:hover{border-color:var(--sheet)}
+.opt.on{border-color:var(--pencil);background:var(--sheetbg)}
+.opt.on .bub{background:var(--pencil);border-color:var(--pencil);color:var(--bg)}
+.qnav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.qnav .grow{flex:1}
+.flag.on{background:var(--flagbg);color:var(--warn);border-color:var(--warn)}
+.sheet{position:sticky;top:12px;background:var(--sheetbg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sheet h4{margin:0 0 4px;font-size:15px;color:var(--sheet)}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px 10px;max-height:60vh;overflow:auto;margin-top:8px}
+.row{display:flex;align-items:center;gap:3px}
+.row .n{width:2.2em;border:0;background:none;font:700 13px Archivo,sans-serif;text-align:right;padding:6px 4px 6px 0;color:var(--mut)}
+.row.cur .n{color:var(--sheet);text-decoration:underline}
+.row.fl .n{color:var(--warn)}
+.row .bub{width:24px;height:24px;font-size:11px;border-width:1.2px}
+.legend{font-size:13px;color:var(--mut);margin-top:10px}
+/* review */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.big{font:800 clamp(56px,9vw,96px)/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--sheet)}
+.big small{font-size:.38em;color:var(--mut);letter-spacing:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.rv{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px);margin-bottom:16px;background:var(--card)}
+.rv.ok{border-left:6px solid var(--ok)}
+.rv.bad{border-left:6px solid var(--bad)}
+.rv.skip{border-left:6px solid var(--warn)}
+.st{font-weight:700;font-size:14px}
+.ok .st{color:var(--ok)}
+.bad .st{color:var(--bad)}
+.skip .st{color:var(--warn)}
+.ropt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px}
+.ropt .t{font-weight:500}
+.ropt .note{grid-column:2;font-size:15px;color:var(--mut)}
+.ropt.right{background:var(--okbg);border-color:var(--ok)}
+.ropt.right .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.ropt.wrong{background:var(--badbg);border-color:var(--bad)}
+.ropt.wrong .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.badge{font-size:12px;font-weight:700;margin-left:8px;white-space:nowrap}
+.right .badge{color:var(--ok)}
+.wrong .badge{color:var(--bad)}
+.key{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--sheetbg)}
+.key b{color:var(--sheet)}
+.key p{margin:6px 0 0}
+.vocab{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px;font-size:14px}
+.vocab span{border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+.vocab b{font-family:Archivo,sans-serif;margin-right:6px}
+details.tr{margin-top:8px}
+details.tr summary{cursor:pointer;color:var(--sheet);font-weight:500;min-height:32px}
+.rpass{max-height:none;margin-bottom:12px}
+/* history */
+.hist{width:100%;border-collapse:collapse}
+.hist th,.hist td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.hist th{font-size:13px;color:var(--mut);font-weight:500}
+.hist td.r{text-align:right;white-space:nowrap}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut);text-align:center}
+/* modal */
+.mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,12,24,.5);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--card);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%}
+.dlg p{margin:0 0 18px}
+.dlg .acts{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.foot{color:var(--mut);font-size:13px;padding-top:0}
+@media(max-width:900px){.qgrid{grid-template-columns:minmax(0,1fr)}.sheet{position:static}.rows{max-height:none}.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs b{font-size:22px}.score{grid-template-columns:minmax(0,1fr)}.hist .hide{display:none}.bar{grid-template-columns:6em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:no-preference){.opt .bub,.row .bub{transition:background .15s,transform .15s}.opt.on .bub{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>多益閱讀練習</h1>
+<nav><button id="navHome" class="on">開始練習</button><button id="navHist">練習紀錄</button></nav>
+</div></header>
+<main id="app" class="band"><div class="wrap"><h2>載入中…</h2><p class="mut">如果一直停在這個畫面，表示目前的開啟方式沒有執行網頁程式。用 LINE、Email 或檔案管理員的「預覽」開 HTML 檔時，常常會這樣。請改用手機上的 Chrome 或 Safari 開啟這個網頁的網址。</p></div></main>
+<script>window.onerror=function(m,s,l){if(window.__ok)return;var a=document.getElementById('app');if(a)a.innerHTML='<div class="wrap"><h2>網頁無法啟動</h2><p>錯誤訊息：'+String(m).replace(/[<>&]/g,'')+'（第 '+l+' 行）</p><p class="mut">請把這段訊息告訴 Claude，或把手機瀏覽器更新到最新版後再試。</p></div>'};</script>
+<p class="band foot"><span class="wrap" style="display:block">題目為本頁原創的多益風格練習題，非官方試題；練習紀錄只存在這台裝置的瀏覽器中。</span></p>
+<script>
+{
+/* ================= 題庫 ================= */
+/* 每題 o 的第一個選項為正解，出題時會隨機打亂順序 */
+const P5=[
+{id:`5-01`,q:`The marketing team will _____ the results of the customer survey at Friday's meeting.`,o:[[`present`,`助動詞 will 後面一定接原形動詞，正確。`],[`presents`,`第三人稱單數現在式，不能放在 will 之後。`],[`presenting`,`-ing 形式需搭配 be（will be presenting），單獨不可。`],[`presented`,`過去式／過去分詞，不能直接接在 will 之後。`]],k:`助動詞 + 原形動詞`,ex:`空格前有助動詞 will，後面只能接原形動詞。看到 will / can / should / must 等助動詞，先鎖定原形動詞選項。`,tr:`行銷團隊將在週五的會議上報告顧客調查的結果。`,v:[[`survey`,`n. 調查`],[`present`,`v. 報告；呈現`]]},
+{id:`5-02`,q:`Ms. Tanaka has worked at the accounting firm _____ more than ten years.`,o:[[`for`,`for + 一段時間（more than ten years），搭配現在完成式表示持續，正確。`],[`since`,`since 後接「時間點」（since 2015），不接一段期間。`],[`during`,`during 後接事件或期間名詞（during the meeting），不和現在完成式表示「持續多久」。`],[`while`,`while 是連接詞，後面要接子句。`]],k:`for 與 since 的區別`,ex:`現在完成式 has worked 表示從過去持續到現在。「持續多久」用 for + 時間長度；「從何時開始」用 since + 時間點。`,tr:`田中小姐已在這間會計事務所工作超過十年。`,v:[[`accounting firm`,`n. 會計事務所`]]},
+{id:`5-03`,q:`All employees must submit their expense reports _____ the end of the month.`,o:[[`by`,`by 表示「在某期限之前（完成）」，搭配一次性動作 submit，正確。`],[`until`,`until 表示動作「持續到」某時間，搭配 wait、stay 等持續性動詞。`],[`within`,`within 後接一段時間（within three days），不接時間點。`],[`along`,`along 表示「沿著」，語意不合。`]],k:`期限介系詞 by / until`,ex:`submit 是一次完成的動作，「月底前繳交」要用 by。until 則用於持續性動作，例如 The office is open until 6 P.M.`,tr:`所有員工都必須在月底前繳交報帳單。`,v:[[`expense report`,`n. 費用報告、報帳單`],[`submit`,`v. 提交`]]},
+{id:`5-04`,q:`The new version of the software is _____ easier to use than the previous one.`,o:[[`much`,`much 可修飾比較級（much easier），正確。`],[`very`,`very 只能修飾原級（very easy），不能修飾比較級。`],[`many`,`many 修飾可數複數名詞，不修飾形容詞。`],[`more`,`easier 已是比較級，再加 more 會重複。`]],k:`修飾比較級的副詞`,ex:`可以修飾比較級的字：much、far、even、still、a lot、significantly。very 只修飾原級，是常見陷阱。`,tr:`新版軟體比之前的版本好用得多。`,v:[[`previous`,`adj. 先前的`]]},
+{id:`5-05`,q:`Applicants should send a résumé and a cover letter directly to the _____ manager.`,o:[[`hiring`,`hiring manager（負責招聘的經理）是固定的複合名詞，正確。`],[`hire`,`原形動詞，不能修飾名詞 manager。`],[`hired`,`hired manager 意為「被雇用的經理」，語意不合。`],[`hires`,`動詞第三人稱單數或複數名詞，放這裡文法不通。`]],k:`複合名詞（V-ing + N）`,ex:`hiring manager、marketing department、training session、shipping cost 等「V-ing + 名詞」是多益常考的固定用法，-ing 表示用途或功能。`,tr:`應徵者應將履歷與求職信直接寄給招聘經理。`,v:[[`applicant`,`n. 應徵者`],[`cover letter`,`n. 求職信`]]},
+{id:`5-06`,q:`Mr. Lopez requested that the final report _____ to him by noon on Thursday.`,o:[[`be sent`,`request that 子句中，動詞用（should）+ 原形，被動語態即 be sent，正確。`],[`is sent`,`一般現在式，不符合 request that 的假設語氣用法。`],[`was sent`,`過去式，不符合 request that 子句要求原形的規則。`],[`sending`,`-ing 形式不能當子句的主要動詞。`]],k:`要求、建議類動詞 + that + 原形`,ex:`request、suggest、recommend、insist、require、ask 後面的 that 子句，動詞用「(should) + 原形」。報告是「被寄送」，所以用被動 be sent。`,tr:`羅培茲先生要求在週四中午前把最終報告寄給他。`,v:[[`request`,`v. 要求`]]},
+{id:`5-07`,q:`_____ the heavy rain, the outdoor concert went ahead as scheduled.`,o:[[`Despite`,`despite 是介系詞，後接名詞片語 the heavy rain，表示「儘管」，正確。`],[`Although`,`although 是連接詞，後面要接完整子句（Although it rained heavily）。`],[`Because`,`because 是連接詞且語意為因果，與「照常舉行」矛盾。`],[`However`,`however 是副詞，不能直接接名詞連接兩部分。`]],k:`介系詞 vs. 連接詞（讓步）`,ex:`空格後只有名詞片語，沒有動詞，所以要選介系詞。讓步語氣的介系詞：despite、in spite of、notwithstanding；連接詞：although、even though。`,tr:`儘管下著大雨，戶外音樂會仍照原定計畫舉行。`,v:[[`as scheduled`,`照預定`],[`go ahead`,`照常進行`]]},
+{id:`5-08`,q:`The company's profits rose _____ in the third quarter thanks to strong overseas sales.`,o:[[`significantly`,`副詞修飾動詞 rose，正確。`],[`significant`,`形容詞，不能修飾動詞。`],[`significance`,`名詞「重要性」，放在不及物動詞後不通。`],[`signify`,`動詞「表示」，詞性不對。`]],k:`詞性判斷：副詞修飾動詞`,ex:`rose 是不及物動詞（rise 的過去式），後面不接受詞，要描述「上升的程度」需用副詞。`,tr:`由於海外銷售強勁，公司第三季的獲利大幅成長。`,v:[[`quarter`,`n. 季度`],[`overseas`,`adj. 海外的`]]},
+{id:`5-09`,q:`Please keep your receipt _____ you need to return or exchange the item.`,o:[[`in case`,`in case 意為「以防萬一」，語意最通順，正確。`],[`so that`,`so that 表示目的「以便」，後面通常接 can / will，語意不順。`],[`unless`,`unless 表示「除非」，句意變成「除非需要退貨才保留收據」，不合理。`],[`even`,`even 是副詞，不能連接兩個子句。`]],k:`連接詞語意判斷`,ex:`前半句是「保留收據」，後半句是「可能需要退換貨」，兩者關係是「以防萬一」，所以選 in case。`,tr:`請保留收據，以防您需要退貨或換貨。`,v:[[`receipt`,`n. 收據`],[`exchange`,`v. 交換、換貨`]]},
+{id:`5-10`,q:`The conference room on the fifth floor is available for any employee _____ needs it for a meeting.`,o:[[`who`,`先行詞 employee 是人，且空格後缺主詞，用主格關係代名詞 who，正確。`],[`which`,`which 指事物，不能指人。`],[`whom`,`whom 是受格，但空格後緊接動詞 needs，缺的是主詞。`],[`whose`,`whose 表示所有格，後面要接名詞。`]],k:`關係代名詞（主格）`,ex:`判斷步驟：1) 先行詞是人還是物？2) 子句缺主詞還是受詞？此題 employee 是人、子句 ___ needs it 缺主詞，所以用 who（或 that）。`,tr:`五樓的會議室開放給任何需要開會的員工使用。`,v:[[`available`,`adj. 可使用的`]]},
+{id:`5-11`,q:`Neither the store manager nor her assistants _____ aware of the change in the delivery schedule.`,o:[[`were`,`neither A nor B 的動詞與最靠近的 B（assistants，複數）一致，用 were，正確。`],[`was`,`單數動詞，但最靠近的主詞 assistants 是複數。`],[`is`,`單數且時態不一致。`],[`has been`,`單數動詞形式，與 assistants 不一致。`]],k:`主詞動詞一致（就近原則）`,ex:`either A or B、neither A nor B、not only A but also B，動詞都與「靠近動詞的 B」一致。`,tr:`店長和她的助理們都不知道送貨時程有變動。`,v:[[`be aware of`,`知道、察覺`],[`delivery`,`n. 送貨`]]},
+{id:`5-12`,q:`The shipment of office furniture was delayed _____ a labor strike at the port.`,o:[[`due to`,`due to + 名詞，表示「由於」，正確。`],[`because`,`because 是連接詞，後面要接子句；接名詞須用 because of。`],[`owing`,`缺少 to，要寫成 owing to 才正確。`],[`in spite`,`缺少 of，且語意是「儘管」，與延誤的原因不合。`]],k:`表原因的介系詞片語`,ex:`後面是名詞片語 a labor strike，需要介系詞。表原因：due to、because of、owing to、on account of。`,tr:`辦公家具的運送因港口罷工而延誤。`,v:[[`shipment`,`n. 貨運、一批貨`],[`strike`,`n. 罷工`]]},
+{id:`5-13`,q:`Our customer service representatives are trained to handle complaints _____.`,o:[[`professionally`,`副詞修飾動詞 handle，正確。`],[`professional`,`形容詞，放句尾無法修飾動作。`],[`profession`,`名詞「職業」，語意與詞性都不對。`],[`professionalism`,`名詞「專業精神」，放在受詞後文法不通。`]],k:`詞性判斷：句尾副詞`,ex:`句子結構「handle complaints」已經完整（動詞＋受詞），句尾的空格用來修飾動作方式，要選副詞。`,tr:`我們的客服人員都受過訓練，能專業地處理客訴。`,v:[[`representative`,`n. 代表、專員`],[`complaint`,`n. 抱怨、客訴`]]},
+{id:`5-14`,q:`The board of directors _____ the merger proposal before the shareholders vote next week.`,o:[[`will review`,`next week 是未來，用未來式，正確。`],[`reviews`,`現在式表示習慣或事實，不適合單一未來事件。`],[`reviewed`,`過去式，與 next week 矛盾。`],[`has reviewed`,`現在完成式表示到目前為止，與下週的時間點不合。`]],k:`時態判斷（時間線索）`,ex:`抓時間線索：next week 表示未來。注意 before 後面的時間子句用現在式代替未來（vote），但主要子句仍要用未來式。`,tr:`董事會將在下週股東投票前審查這份合併提案。`,v:[[`board of directors`,`n. 董事會`],[`merger`,`n. 合併`],[`shareholder`,`n. 股東`]]},
+{id:`5-15`,q:`Ms. Kim is responsible _____ coordinating the annual sales conference in Singapore.`,o:[[`for`,`be responsible for 是固定搭配，正確。`],[`to`,`be responsible to 是「對某人負責」，後接人。`],[`of`,`沒有 responsible of 這種用法。`],[`with`,`沒有 responsible with 這種用法。`]],k:`固定介系詞搭配`,ex:`be responsible for + 名詞 / V-ing：負責某事。其他常考：be eligible for、be familiar with、be aware of、comply with。`,tr:`金小姐負責籌辦在新加坡舉行的年度業務會議。`,v:[[`coordinate`,`v. 協調、籌辦`],[`annual`,`adj. 年度的`]]},
+{id:`5-16`,q:`The new branch office is expected to open _____ two months.`,o:[[`in`,`in + 一段時間 表示「在…之後」，正確。`],[`at`,`at 用於時刻（at 9 A.M.）。`],[`on`,`on 用於日期或星期（on Monday）。`],[`since`,`since 接時間點，且搭配完成式。`]],k:`時間介系詞 in`,ex:`in two months =「兩個月後」，常和未來式或 be expected to 搭配；within two months 則是「兩個月內」。`,tr:`新分公司預計在兩個月後開幕。`,v:[[`branch office`,`n. 分公司、分處`]]},
+{id:`5-17`,q:`Employees who wish to attend the leadership workshop should register _____.`,o:[[`in advance`,`in advance 意為「事先」，修飾 register，正確。`],[`advance`,`單獨的 advance 是名詞或動詞，放這裡不通。`],[`advanced`,`形容詞「進階的」，不能修飾動詞。`],[`advancing`,`現在分詞，語意與文法都不合。`]],k:`常用片語 in advance`,ex:`in advance（事先、提前）在多益中很常見，例如 book in advance、pay in advance。`,tr:`想參加領導力研習的員工應事先報名。`,v:[[`register`,`v. 報名、登記`],[`workshop`,`n. 研習會`]]},
+{id:`5-18`,q:`The _____ of the new factory in Millbrook will create about 300 jobs.`,o:[[`construction`,`冠詞 The 和介系詞 of 之間需要名詞，正確。`],[`construct`,`動詞，不能接在冠詞後當主詞。`],[`constructive`,`形容詞「建設性的」，後面沒有名詞可修飾。`],[`constructed`,`過去分詞，不能單獨當主詞。`]],k:`詞性判斷：the ___ of`,ex:`「the + ___ + of」中間幾乎一定是名詞。常見名詞字尾：-tion、-ment、-ance、-ity。`,tr:`米爾布魯克新工廠的興建將創造約 300 個工作機會。`,v:[[`construction`,`n. 建造`],[`factory`,`n. 工廠`]]},
+{id:`5-19`,q:`Mr. Patel will be out of the office this week, so please contact _____ assistant with any questions.`,o:[[`his`,`所有格 his 修飾名詞 assistant，正確。`],[`he`,`主格，不能放在名詞前。`],[`him`,`受格，不能修飾名詞。`],[`himself`,`反身代名詞，不能修飾名詞。`]],k:`代名詞格位`,ex:`空格後接名詞 assistant，需要所有格（my / your / his / her / its / our / their）。`,tr:`帕特爾先生本週不在辦公室，若有任何問題請聯絡他的助理。`,v:[[`out of the office`,`不在辦公室`]]},
+{id:`5-20`,q:`Had we known about the road closure, we _____ earlier.`,o:[[`would have left`,`倒裝的與過去事實相反假設（Had we known = If we had known），主句用 would have p.p.，正確。`],[`would leave`,`與現在事實相反的形式，時間不符。`],[`will leave`,`直述句未來式，不是假設語氣。`],[`had left`,`過去完成式，用於 if 子句，不用於主句。`]],k:`假設語氣倒裝`,ex:`If we had known… 省略 if 後倒裝成 Had we known…，屬於與過去事實相反的假設，主句結構為 would / could / might + have + p.p.。`,tr:`如果我們早知道道路封閉，就會早點出發了。`,v:[[`road closure`,`n. 道路封閉`]]},
+{id:`5-21`,q:`The hotel offers _____ breakfast to all guests staying more than two nights.`,o:[[`complimentary`,`complimentary 意為「免費贈送的」，正確。`],[`complementary`,`拼法相近但意思是「互補的」，語意不合。`],[`compliment`,`名詞／動詞「讚美」，不能修飾 breakfast。`],[`complimented`,`過去分詞「被稱讚的」，語意不通。`]],k:`易混淆字彙`,ex:`complimentary（免費的）和 complementary（互補的）只差一個字母，是多益經典陷阱。complimentary breakfast / shuttle / ticket 都很常見。`,tr:`飯店為住宿超過兩晚的所有房客提供免費早餐。`,v:[[`complimentary`,`adj. 免費贈送的`]]},
+{id:`5-22`,q:`Sales of the new smartphone model were _____ than the company had expected.`,o:[[`higher`,`後面有 than，需要比較級，正確。`],[`high`,`原級，不能接 than。`],[`highest`,`最高級，不能接 than。`],[`highly`,`副詞「非常地」，不能當主詞補語比較。`]],k:`比較級 + than`,ex:`看到 than，就找比較級（-er 或 more + 形容詞）。`,tr:`新款智慧型手機的銷量比公司預期的還要高。`,v:[[`expect`,`v. 預期`]]},
+{id:`5-23`,q:`Please _____ the attached contract carefully and sign it at the bottom of the last page.`,o:[[`review`,`祈使句以原形動詞開頭（Please + V），正確。`],[`reviewer`,`名詞「審閱者」，句子會缺少動詞。`],[`reviewing`,`-ing 形式不能當祈使句的主要動詞。`],[`to review`,`不定詞不能直接當祈使句的動詞。`]],k:`祈使句`,ex:`Please 後面接原形動詞，且 and 連接的另一個動詞 sign 也是原形，形成平行結構。`,tr:`請仔細審閱附件合約，並在最後一頁底部簽名。`,v:[[`attached`,`adj. 附加的`],[`contract`,`n. 合約`]]},
+{id:`5-24`,q:`The training session was so _____ that many participants asked for a follow-up course.`,o:[[`informative`,`形容詞「資訊豐富的」，作 was 的補語，正確。`],[`inform`,`動詞，不能接在 so 後當補語。`],[`information`,`名詞，so 後面通常接形容詞或副詞。`],[`informed`,`informed 是「消息靈通的」，通常形容人。`]],k:`so + 形容詞 + that`,ex:`so … that（如此…以致於）中間接形容詞或副詞。描述「課程」本身提供資訊，用 informative。`,tr:`這場培訓非常有收穫，許多學員要求開設後續課程。`,v:[[`participant`,`n. 參加者`],[`follow-up`,`adj. 後續的`]]},
+{id:`5-25`,q:`Only staff members with proper _____ may enter the server room.`,o:[[`authorization`,`形容詞 proper 後需要名詞，authorization（授權）正確。`],[`authorize`,`動詞，不能被形容詞修飾。`],[`authoritative`,`形容詞「權威的」，proper 後還需名詞。`],[`authorized`,`過去分詞，後面沒有名詞可修飾。`]],k:`形容詞 + 名詞`,ex:`介系詞 with 後接名詞片語，proper 是形容詞，所以空格要填名詞。`,tr:`只有獲得適當授權的員工才能進入伺服器機房。`,v:[[`authorization`,`n. 授權、許可`],[`proper`,`adj. 適當的`]]},
+{id:`5-26`,q:`The plant has been operating at full _____ since the large order from Delta Motors arrived.`,o:[[`capacity`,`at full capacity 是「全速、滿載運作」的固定說法，正確。`],[`ability`,`ability 指人的能力，不用於工廠產能。`],[`volume`,`volume 指體積或量，不和 at full 搭配成此意。`],[`amount`,`amount 是數量，不構成固定片語。`]],k:`字彙搭配`,ex:`operate / run at full capacity 意為「全產能運作」。capacity 另有「容量、職位身分」的意思（in my capacity as manager）。`,tr:`自從收到德爾塔汽車的大訂單後，工廠一直以全產能運作。`,v:[[`capacity`,`n. 產能；容量`],[`plant`,`n. 工廠`]]},
+{id:`5-27`,q:`The director praised the design team for _____ the project ahead of schedule.`,o:[[`completing`,`介系詞 for 後接動名詞，且後面還有受詞 the project，正確。`],[`complete`,`原形動詞不能接在介系詞後。`],[`completed`,`過去式不能接在介系詞後。`],[`completion`,`名詞雖可接在介系詞後，但後面不能直接接受詞 the project（需 completion of）。`]],k:`介系詞 + 動名詞`,ex:`介系詞後接名詞或動名詞。若後面還有受詞，就要選動名詞（V-ing），因為動名詞保有動詞「可接受詞」的性質。`,tr:`主管稱讚設計團隊提前完成了專案。`,v:[[`ahead of schedule`,`提前`],[`praise`,`v. 稱讚`]]},
+{id:`5-28`,q:`_____ you require further assistance, please call our support line at 555-0192.`,o:[[`Should`,`Should you require… 是 If you should require… 省略 if 的倒裝，正確。`],[`Were`,`Were 倒裝後要接 to 或形容詞／名詞（Were you to require），此處直接接原形動詞不通。`],[`Would`,`Would 不用於條件句倒裝。`],[`Had`,`Had 倒裝後要接過去分詞，與 require 不合。`]],k:`條件句倒裝 Should`,ex:`商業書信常見句型：Should you have any questions, please contact us. = If you have any questions…。`,tr:`若您需要進一步協助，請撥打我們的客服專線 555-0192。`,v:[[`assistance`,`n. 協助`],[`further`,`adj. 進一步的`]]},
+{id:`5-29`,q:`The city museum will be closed _____ renovations until March 1.`,o:[[`for`,`closed for renovations 表示「因整修而休館」，for 表目的／原因，正確。`],[`by`,`by 表示期限或手段，語意不合。`],[`at`,`at 表時間點或地點，不搭配 renovations。`],[`of`,`of 表所屬，語意不通。`]],k:`介系詞 for 表原因`,ex:`closed for renovations / closed for the holiday 是公告中常見說法。`,tr:`市立博物館將因整修而休館至 3 月 1 日。`,v:[[`renovation`,`n. 整修`]]},
+{id:`5-30`,q:`The CEO's speech at the annual meeting was _____ received by the shareholders.`,o:[[`warmly`,`副詞修飾過去分詞 received（被動語態），正確。`],[`warm`,`形容詞，不能修飾動詞 received。`],[`warmth`,`名詞，夾在 was 和 received 之間文法不通。`],[`warmer`,`比較級形容詞，語意與文法都不合。`]],k:`被動語態中的副詞`,ex:`be + 副詞 + p.p. 是常考結構，例如 was warmly received、is widely used、has been carefully reviewed。`,tr:`執行長在年會上的演說受到股東熱烈歡迎。`,v:[[`be well/warmly received`,`廣受好評`]]}
+];
+
+const PASS=[
+{id:`6-1`,part:6,title:`電子郵件：辦公室搬遷`,head:`To: All Staff\nFrom: Facilities Department\nSubject: Office relocation`,text:`Please be advised that our office will be moving to the Harbor Tower building on June 15. The new location {0} more space for meeting rooms and a larger cafeteria. {1}\n\nEach department will receive packing boxes by June 5. Employees are asked to label their boxes {2} with their name and new desk number. If you have any questions, please contact the facilities team.\n\nWe appreciate your {3} during this transition.`,tr:`收件人：全體員工／寄件人：總務部／主旨：辦公室搬遷\n\n特此通知，本公司辦公室將於 6 月 15 日遷至港灣大樓。新地點提供更多會議室空間及更大的員工餐廳。搬遷將安排在週末進行，以將干擾降到最低。\n\n各部門將在 6 月 5 日前收到打包紙箱。請員工在紙箱上清楚標示自己的姓名與新座位編號。如有任何問題，請聯絡總務團隊。\n\n感謝各位在過渡期間的配合。`,qs:[
+{q:``,o:[[`offers`,`主詞 The new location 為單數，描述新地點的事實，用現在式單數，正確。`],[`offer`,`複數或原形，與單數主詞不一致。`],[`offering`,`-ing 不能單獨當句子的主要動詞。`],[`to offer`,`不定詞不能當主要動詞，句子會缺動詞。`]],k:`主動詞一致`,ex:`空格是整句唯一的動詞位置，主詞 location 是第三人稱單數，所以用 offers。`,v:[[`location`,`n. 地點`]]},
+{q:`選出最適合放入空格的句子。`,o:[[`The move will take place over the weekend to minimize disruption.`,`接續「搬遷」主題，說明搬遷時間安排，與下一段準備工作銜接自然，正確。`],[`The cafeteria menu changes every week.`,`前句只提到餐廳變大，菜單內容與搬遷通知無關。`],[`Please submit your vacation requests by Friday.`,`休假申請與本信主題無關。`],[`Our sales grew by 10 percent last year.`,`業績成長與搬遷通知無關。`]],k:`句子插入題（Part 6 必考）`,ex:`句子插入題要看前後文的「主題」與「銜接」。本信從頭到尾都在談搬遷，只有說明搬遷時間的句子能自然承接前文、帶出下一段的打包準備。`,v:[[`minimize`,`v. 降到最低`],[`disruption`,`n. 干擾、中斷`]]},
+{q:``,o:[[`clearly`,`副詞修飾動詞 label，正確。`],[`clear`,`形容詞，不能修飾動詞 label。`],[`clearer`,`比較級形容詞，詞性不對且沒有比較對象。`],[`clarity`,`名詞「清晰度」，放此處文法不通。`]],k:`詞性判斷：副詞修飾動詞`,ex:`label their boxes（標示紙箱）已是完整的動詞＋受詞，空格描述標示的方式，用副詞 clearly。`,v:[[`label`,`v. 貼標籤、標示`]]},
+{q:``,o:[[`cooperation`,`所有格 your 後需要名詞，cooperation（合作、配合）正確。`],[`cooperate`,`動詞，不能接在所有格後。`],[`cooperative`,`形容詞，your 後面還需要名詞。`],[`cooperatively`,`副詞，不能接在所有格後。`]],k:`所有格 + 名詞`,ex:`We appreciate your cooperation / patience / understanding 是商業書信的固定結尾句。`,v:[[`transition`,`n. 過渡期`],[`appreciate`,`v. 感激`]]}
+]},
+{id:`6-2`,part:6,title:`廣告：外燴服務`,head:`Greenleaf Catering`,text:`Planning a corporate event? Greenleaf Catering has served businesses in the Riverside area {0} 2009. Our menus feature fresh, locally sourced ingredients and can be {1} to suit any dietary needs. {2}\n\nTo receive a free quote, visit our Web site or call 555-0148. Please note that orders must be placed at least five days {3} the date of your event.`,tr:`綠葉外燴\n\n正在規劃企業活動嗎？綠葉外燴自 2009 年起便為河濱地區的企業提供服務。我們的菜單使用新鮮的在地食材，並可依任何飲食需求量身調整。素食、純素及無麩質的選擇隨時都有。\n\n如需免費報價，請造訪我們的網站或撥打 555-0148。請注意，訂單須在活動日期前至少五天下訂。`,qs:[
+{q:``,o:[[`since`,`現在完成式 has served + since + 時間點（2009），正確。`],[`for`,`for 後接一段時間（for 15 years），不接年份。`],[`from`,`from 2009 需搭配 to / until，且不和完成式單獨表持續。`],[`during`,`during 2009 表示「在 2009 年那段期間」，與完成式持續到現在的語意不合。`]],k:`since + 時間點`,ex:`現在完成式表示從過去持續到現在，起點用 since。`,v:[[`corporate`,`adj. 企業的`]]},
+{q:``,o:[[`customized`,`can be + 過去分詞構成被動語態：菜單「被客製化」，正確。`],[`customize`,`be 後面不能接原形動詞。`],[`customizing`,`can be customizing 是主動進行式，菜單不會自己客製。`],[`customer`,`名詞「顧客」，語意不通。`]],k:`被動語態 be + p.p.`,ex:`主詞 Our menus 是「被調整」的對象，所以用被動 can be customized。`,v:[[`customize`,`v. 客製化`],[`dietary`,`adj. 飲食的`]]},
+{q:`選出最適合放入空格的句子。`,o:[[`Vegetarian, vegan, and gluten-free options are always available.`,`前句提到「可依飲食需求調整」，此句舉出具體選項加以說明，銜接最緊密，正確。`],[`Our catering staff are currently on vacation.`,`與廣告招攬生意的目的矛盾。`],[`The Riverside area has many beautiful parks.`,`與外燴服務內容無關。`],[`We are no longer accepting new clients.`,`與後文「歡迎索取報價」矛盾。`]],k:`句子插入題：舉例補充`,ex:`前一句提到 dietary needs，最適合接在後面的是具體例子（素食、純素、無麩質）。也要留意選項是否與整篇目的（招攬客戶）矛盾。`,v:[[`vegan`,`adj. 純素的`],[`gluten-free`,`adj. 無麩質的`]]},
+{q:``,o:[[`before`,`「活動日期前至少五天下訂」，正確。`],[`after`,`活動結束後才訂餐不合邏輯。`],[`between`,`between 需要兩個對象（between A and B）。`],[`among`,`among 用於三者以上之間，語意不通。`]],k:`時間介系詞語意`,ex:`at least five days before the event = 活動前至少五天，是訂購、取消規定中的常見寫法。`,v:[[`place an order`,`下訂單`],[`quote`,`n. 報價`]]}
+]},
+{id:`6-3`,part:6,title:`公告：遠距工作新制`,head:`MEMO\nTo: All Employees\nRe: Remote work policy`,text:`Starting next month, employees {0} to work from home up to two days per week. To request remote work days, employees must obtain approval from their direct supervisor. {1}\n\nRemote workers are expected to remain {2} by phone and e-mail during regular business hours. The human resources department will review the policy after six months to evaluate its {3}.`,tr:`備忘錄／致：全體員工／事由：遠距工作政策\n\n自下個月起，員工每週最多可在家工作兩天。如需申請遠距工作日，員工必須取得直屬主管的核准。主管將在三個工作天內回覆申請。\n\n遠距工作者在正常上班時間內須保持電話與電子郵件可聯繫。人力資源部將在六個月後檢討此政策，以評估其成效。`,qs:[
+{q:``,o:[[`will be permitted`,`Starting next month 表未來，且員工是「被允許」，用未來被動式，正確。`],[`permit`,`主動語態，變成員工去允許別人，語意不對。`],[`permitted`,`過去式主動，時態與語態都不合。`],[`have permitted`,`現在完成式主動，時態與語態都不合。`]],k:`時態＋語態`,ex:`兩步判斷：時間線索 next month → 未來；主詞 employees 是被允許的一方 → 被動。合起來是 will be permitted。`,v:[[`permit`,`v. 允許`]]},
+{q:`選出最適合放入空格的句子。`,o:[[`Supervisors will respond to requests within three business days.`,`前句說要向主管申請核准，此句接著說明主管的回覆時間，正確。`],[`The company was founded in 1985.`,`公司成立年份與遠距政策無關。`],[`Parking spaces in the main lot are limited.`,`停車位與遠距工作申請流程無關。`],[`The holiday party was a great success.`,`節慶派對與本備忘錄主題無關。`]],k:`句子插入題：流程延續`,ex:`前文說「申請需主管核准」，合理的下一步是「主管多久會回覆」。插入句通常會延續前一句的關鍵詞（approval → respond to requests）。`,v:[[`business day`,`n. 工作天`]]},
+{q:``,o:[[`reachable`,`remain + 形容詞（保持某狀態），reachable（可聯繫的）正確。`],[`reach`,`原形動詞不能當 remain 的補語。`],[`reaching`,`remain reaching 文法不通。`],[`reached`,`語意變成「保持被抵達」，不自然。`]],k:`連綴動詞 + 形容詞`,ex:`remain、stay、become、seem 等連綴動詞後接形容詞當補語，例如 remain available、stay calm。`,v:[[`be expected to`,`應該、被期望`]]},
+{q:``,o:[[`effectiveness`,`所有格 its 後需要名詞，effectiveness（成效）語意最符合，正確。`],[`effective`,`形容詞，its 後需要名詞。`],[`effectively`,`副詞，不能接在所有格後。`],[`effecting`,`動名詞「促成」，語意不通。`]],k:`所有格 + 名詞`,ex:`evaluate its effectiveness（評估其成效）是常見搭配。注意 effective → effectiveness 的名詞變化。`,v:[[`evaluate`,`v. 評估`]]}
+]},
+{id:`7-1`,part:7,title:`公告：電梯維修`,head:`NOTICE TO ALL TENANTS — Westbrook Plaza`,text:`The main elevators in the east wing will be out of service from Monday, April 8, through Wednesday, April 10, for scheduled maintenance. During this time, tenants and visitors may use the freight elevator located next to the loading dock or the elevators in the west wing.\n\nThe parking garage will remain open as usual. We apologize for any inconvenience this may cause.\n\nQuestions may be directed to the building management office in Suite 102 or by calling extension 4410.`,tr:`致全體租戶——威斯布魯克廣場\n\n東側主電梯將於 4 月 8 日（週一）至 4 月 10 日（週三）停止運作，進行定期維修。這段期間，租戶與訪客可使用卸貨區旁的貨梯，或西側的電梯。\n\n停車場將照常開放。造成不便，敬請見諒。\n\n如有疑問，請洽 102 室的大樓管理辦公室，或撥分機 4410。`,qs:[
+{q:`What is the purpose of the notice?`,o:[[`To announce a temporary service interruption`,`全文重點是東側電梯暫停服務，正確。`],[`To introduce new tenants to the building`,`文中沒有提到新租戶。`],[`To explain changes to parking fees`,`只說停車場照常開放，沒提到費用。`],[`To report the relocation of an office`,`管理辦公室的位置只是聯絡資訊，沒有搬遷。`]],k:`主旨題`,ex:`主旨題答案通常在第一段。第一句就說明電梯 out of service（停止服務）。選項把 elevators out of service 換句話說成 temporary service interruption。`},
+{q:`How long will the maintenance work last?`,o:[[`Three days`,`週一（8 日）到週三（10 日），共三天，正確。`],[`One day`,`忽略了 through Wednesday。`],[`Two days`,`常見陷阱：只用 10 − 8 = 2，但 through 包含頭尾。`],[`One week`,`文中沒有提到一週。`]],k:`細節題：日期計算`,ex:`from A through B 包含 A 與 B 兩端，所以 April 8–10 是三天。`},
+{q:`According to the notice, where can tenants get more information?`,o:[[`In Suite 102`,`最後一段指出管理辦公室位於 102 室，正確。`],[`Next to the loading dock`,`那是貨梯的位置。`],[`In the west wing`,`那是可使用的替代電梯位置。`],[`At the parking garage`,`停車場只說照常開放。`]],k:`細節題：定位關鍵字`,ex:`題目的 get more information 對應原文的 Questions may be directed to…，找到這句就能定位答案。`}
+]},
+{id:`7-2`,part:7,title:`電子郵件：飯店訂房確認`,head:`To: Samuel Okafor\nFrom: Priya Nair, Lakeview Inn\nSubject: Your reservation`,text:`Dear Mr. Okafor,\n\nThank you for choosing the Lakeview Inn. This e-mail confirms your reservation for a deluxe double room from October 3 to October 6. As requested, we have arranged for our airport shuttle to pick you up when your flight lands at 11:30 A.M. on October 3.\n\nPlease note that check-in begins at 3:00 P.M. If you arrive earlier, our front desk staff will be happy to store your luggage. In addition, guests staying three nights or more receive a voucher for a complimentary dinner at our rooftop restaurant, The Summit.\n\nShould you need to change or cancel your reservation, please do so at least 48 hours in advance to avoid a one-night charge.\n\nSincerely,\nPriya Nair\nGuest Services Manager`,tr:`收件人：山繆．奧卡福／寄件人：湖景旅館 普莉雅．奈爾／主旨：您的訂房\n\n親愛的奧卡福先生：\n\n感謝您選擇湖景旅館。本信確認您預訂 10 月 3 日至 10 月 6 日的豪華雙人房。依您的要求，我們已安排機場接駁車，在您的班機於 10 月 3 日上午 11:30 抵達時接您。\n\n請注意，入住時間從下午 3:00 開始。若您提早抵達，櫃檯人員很樂意為您寄放行李。此外，住宿三晚以上的旅客可獲得一張頂樓餐廳「巔峰」的免費晚餐券。\n\n如需更改或取消訂房，請至少提前 48 小時辦理，以免被收取一晚的費用。\n\n普莉雅．奈爾 敬上\n賓客服務經理`,qs:[
+{q:`Why was the e-mail sent?`,o:[[`To confirm a booking`,`This e-mail confirms your reservation… 直接說明目的，正確。`],[`To apologize for a mistake`,`信中沒有任何道歉內容。`],[`To advertise a new restaurant`,`餐廳只是附帶提到的優惠。`],[`To request a payment`,`沒有要求付款。`]],k:`目的題`,ex:`電子郵件的目的通常在第一段前兩句。confirms your reservation → To confirm a booking（reservation = booking 同義替換）。`},
+{q:`What will Mr. Okafor most likely receive?`,o:[[`A voucher for a free meal`,`10/3 到 10/6 共住三晚，符合「三晚以上送免費晚餐券」，正確。`],[`A room upgrade`,`文中沒有提到升等。`],[`A discount on the shuttle`,`接駁車只說已安排，沒提折扣。`],[`A refund for one night`,`一晚費用是取消罰則，不是退款。`]],k:`推論題：整合資訊`,ex:`需要把兩處資訊連起來：住宿日期（10/3–10/6 = 3 晚）＋優惠條件（three nights or more）。complimentary dinner 被換句話說成 free meal。`},
+{q:`What is suggested about Mr. Okafor?`,o:[[`He will probably arrive before check-in time.`,`班機 11:30 抵達，而入住從下午 3:00 開始，因此很可能提早到，正確。`],[`He has stayed at the hotel before.`,`文中沒有任何線索顯示他曾入住。`],[`He will drive to the hotel.`,`他已安排機場接駁車。`],[`He plans to cancel his reservation.`,`取消規定只是一般說明。`]],k:`推論題（suggested / implied）`,ex:`題目問 suggested 時，答案不會直接寫在文中，要從兩個事實推出：11:30 落地 + 3:00 才能入住 → 會提早到。這也是為什麼信中特別提到可寄放行李。`},
+{q:`The word "store" in paragraph 2, line 2, is closest in meaning to`,o:[[`keep`,`store your luggage = 保管、寄放行李，與 keep 同義，正確。`],[`sell`,`store 當名詞是「商店」，但這裡是動詞，與販售無關。`],[`shop`,`shop 是購物，語意不符。`],[`supply`,`supply 是供應，語意不符。`]],k:`同義字題`,ex:`同義字題要看「在句中的意思」，不是最常見的字義。store 當動詞是「儲存、保管」。`}
+]},
+{id:`7-3`,part:7,title:`簡訊對話`,head:`Text message chain`,text:`Daniel Reyes (9:12 A.M.)\nHi Mei, are you at the client's office yet?\n\nMei Lin (9:14 A.M.)\nAlmost. Traffic on Route 9 is terrible. I'll be about 15 minutes late.\n\nDaniel Reyes (9:15 A.M.)\nNo problem. I'll let Mr. Harper know. Do you have the printed contracts?\n\nMei Lin (9:16 A.M.)\nI have the digital files, but I left the printouts on my desk.\n\nDaniel Reyes (9:17 A.M.)\nDon't worry. There's a print shop right across the street from their building.\n\nMei Lin (9:18 A.M.)\nGood idea. I'll stop there first.`,tr:`丹尼爾．雷耶斯（上午 9:12）：嗨，梅，妳到客戶辦公室了嗎？\n\n林梅（上午 9:14）：快到了。9 號公路塞得很嚴重，我大概會晚 15 分鐘。\n\n丹尼爾（上午 9:15）：沒關係，我會告訴哈珀先生。妳有帶印好的合約嗎？\n\n林梅（上午 9:16）：我有電子檔，但紙本忘在我桌上了。\n\n丹尼爾（上午 9:17）：別擔心，他們大樓對面就有一間影印店。\n\n林梅（上午 9:18）：好主意，我先去那裡一趟。`,qs:[
+{q:`Why will Ms. Lin be late?`,o:[[`She is stuck in heavy traffic.`,`Traffic on Route 9 is terrible 直接說明原因，正確。`],[`She went to the wrong building.`,`文中沒有提到走錯地方。`],[`Her meeting was rescheduled.`,`沒有改期的訊息。`],[`She had to return to her office.`,`她把文件留在辦公室，但並未回去拿。`]],k:`細節題`,ex:`遲到原因在 9:14 的訊息，terrible traffic 被換成 heavy traffic。`},
+{q:`At 9:17 A.M., what does Mr. Reyes most likely mean when he writes, "Don't worry"?`,o:[[`Ms. Lin can easily solve the problem.`,`他緊接著說對面就有影印店，表示忘帶紙本的問題很容易解決，正確。`],[`The meeting has been canceled.`,`前文他還說會通知哈珀先生她會遲到，會議照常。`],[`Mr. Harper does not need the contracts.`,`文中沒有說客戶不需要合約。`],[`He will bring the printouts himself.`,`他是建議她去影印店，而非自己帶。`]],k:`意圖題（引號題）`,ex:`引號題一定要看「前一句」和「後一句」。前句：她忘了紙本；後句：對面有影印店。所以 Don't worry 的意思是「這問題好解決」。`},
+{q:`What will Ms. Lin probably do next?`,o:[[`Visit a print shop`,`她最後說 I'll stop there first，there 指影印店，正確。`],[`Go back to her office`,`沒有回辦公室的打算。`],[`Call Mr. Harper`,`是丹尼爾要通知哈珀先生。`],[`E-mail the files to the client`,`文中沒有提到寄電子檔。`]],k:`下一步動作題`,ex:`「接下來會做什麼」的答案通常在最後一兩句。注意代名詞 there 指的是前一則訊息中的 print shop。`}
+]},
+{id:`7-4`,part:7,title:`新聞報導：企業擴廠`,head:`Riverside Business Journal`,text:`RIVERSIDE (May 2) — Brightway Bicycles, a Riverside-based manufacturer of electric bicycles, announced on Tuesday that it will open a second factory in the town of Millbrook next spring. The new facility is expected to double the company's production capacity and create approximately 150 jobs.\n\n"Demand for electric bicycles has grown faster than we predicted," said CEO Laura Bennett. "Our current factory simply cannot keep up with orders." According to Bennett, the company sold more than 40,000 bicycles last year, a 60 percent increase over the year before.\n\nMillbrook was chosen partly because of its location near a major highway, which will make shipping to customers in neighboring regions easier. The town has also offered the company a tax incentive for its first five years of operation.\n\nHiring for the new factory will begin in January. Job listings will be posted on the company's Web site.`,tr:`河濱商業日報\n\n河濱（5 月 2 日）——總部位於河濱的電動自行車製造商「明途自行車」週二宣布，將於明年春天在米爾布魯克鎮開設第二座工廠。新廠預計使公司產能倍增，並創造約 150 個工作機會。\n\n執行長蘿拉．班奈特表示：「電動自行車的需求成長得比我們預期還快，現有的工廠根本趕不上訂單。」據班奈特所述，公司去年賣出超過 40,000 輛自行車，比前一年增加 60%。\n\n之所以選擇米爾布魯克，部分原因是它鄰近一條主要公路，能讓運送到鄰近地區的顧客更方便。該鎮也提供公司營運前五年的租稅優惠。\n\n新廠將於 1 月開始招募員工，職缺將公布在公司網站上。`,qs:[
+{q:`What is the article mainly about?`,o:[[`A company's plan to expand production`,`全文圍繞開設第二座工廠、產能倍增，正確。`],[`A new model of electric bicycle`,`文中沒有介紹新車款。`],[`A change in company leadership`,`執行長只是受訪，沒有人事異動。`],[`The opening of a new highway`,`公路是選址原因之一，並非主題。`]],k:`主旨題`,ex:`新聞的主旨幾乎都在第一段（導言）。open a second factory / double production capacity → expand production。`},
+{q:`Why was Millbrook selected as the site for the new factory?`,o:[[`It offers convenient access to transportation.`,`near a major highway, which will make shipping… easier，正確。`],[`It has many experienced factory workers.`,`文中沒提到當地勞動力。`],[`The CEO grew up there.`,`文中沒有相關資訊。`],[`An empty factory was available there.`,`新廠是要開設的，沒有提到現成廠房。`]],k:`細節題：換句話說`,ex:`原文 near a major highway + shipping easier，選項換成 convenient access to transportation。多益很少原句照抄，要習慣同義改寫。（另一原因 tax incentive 不在選項中。）`},
+{q:`What is indicated about Brightway Bicycles' sales?`,o:[[`They increased considerably last year.`,`a 60 percent increase over the year before，正確。`],[`They declined in the past year.`,`與 60% 成長相反。`],[`Most of them were to overseas customers.`,`文中只提鄰近地區，沒有說海外。`],[`They reached 150,000 bicycles.`,`150 是工作機會數，銷量是 40,000 輛以上，數字陷阱。`]],k:`細節題：數字陷阱`,ex:`文章出現多個數字（150、40,000、60%、5 年）時，選項常會張冠李戴。每個數字都要對回它描述的對象。`},
+{q:`When will the company start hiring for the new factory?`,o:[[`In January`,`Hiring for the new factory will begin in January，正確。`],[`In May`,`5 月 2 日是報導日期。`],[`Next spring`,`明年春天是新廠開幕時間，不是招募時間。`],[`In five years`,`五年是租稅優惠的期間。`]],k:`細節題：時間定位`,ex:`題目關鍵字 hiring 直接對應最後一段。其他時間（May、next spring、five years）都是干擾選項。`}
+]},
+{id:`7-5`,part:7,title:`雙篇閱讀：徵才廣告＋求職信`,head:`Passage 1: Job posting　｜　Passage 2: E-mail`,text:`【Passage 1】Administrative Assistant — Coastal Shipping Co.\nFull-time position at our Portland office.\nResponsibilities: scheduling meetings, managing correspondence, and preparing monthly reports.\nRequirements: at least two years of office experience and proficiency in spreadsheet software. Spanish language skills are a plus.\nTo apply, e-mail your résumé to hr@coastal-shipping.example by July 20. Interviews will be held from July 27 to July 31.\n\n【Passage 2】To: hr@coastal-shipping.example\nFrom: Tomás Ruiz\nDate: July 15\n\nDear Hiring Committee,\nI am writing to apply for the Administrative Assistant position advertised on your Web site. For the past three years, I have worked as an office coordinator at Pinecrest Medical Center, where I manage the schedules of eight doctors and prepare monthly reports. I am also fluent in Spanish, which I use daily to communicate with patients.\nI am available for an interview on any day except July 29, when I will be attending a training course. My résumé is attached.\nSincerely,\nTomás Ruiz`,tr:`【第一篇】行政助理——海岸航運公司\n波特蘭辦公室全職職缺。\n職責：安排會議、處理往來信件、製作月報。\n條件：至少兩年辦公室工作經驗，熟悉試算表軟體。會西班牙語者佳。\n應徵方式：請於 7 月 20 日前將履歷寄至 hr@coastal-shipping.example。面試將於 7 月 27 日至 7 月 31 日舉行。\n\n【第二篇】收件人：海岸航運人資／寄件人：托馬斯．魯伊斯／日期：7 月 15 日\n\n敬啟者：\n我寫信應徵貴公司網站上刊登的行政助理一職。過去三年，我在松嶺醫療中心擔任辦公室協調員，負責管理八位醫師的行程並製作月報。我也精通西班牙語，每天都用它與病患溝通。\n除了 7 月 29 日要參加培訓課程外，我任何一天都可以面試。隨信附上我的履歷。\n托馬斯．魯伊斯 敬上`,qs:[
+{q:`What is NOT mentioned as a responsibility of the position?`,o:[[`Training new employees`,`職責列表只有安排會議、處理信件、製作月報，沒有訓練新人，正確。`],[`Scheduling meetings`,`列在 Responsibilities 中。`],[`Managing correspondence`,`列在 Responsibilities 中。`],[`Preparing reports`,`列在 Responsibilities 中（monthly reports）。`]],k:`NOT 題（排除法）`,ex:`NOT 題要把每個選項逐一回原文核對，找出「沒有出現」的那一個。小心 Passage 2 提到的 training course 是魯伊斯自己要上的課，和職務內容無關。`},
+{q:`Which of Mr. Ruiz's qualifications is described as a plus in the job posting?`,o:[[`His language ability`,`徵才廣告說 Spanish language skills are a plus，而他精通西班牙語，正確。`],[`His experience at a medical center`,`醫療背景不是廣告列出的加分條件。`],[`His knowledge of shipping`,`他沒有提到航運相關知識。`],[`His university degree`,`兩篇都沒有提到學歷。`]],k:`雙篇整合題`,ex:`要同時看兩篇：第一篇定義「加分條件」，第二篇列出他的條件，交集是西班牙語。`},
+{q:`How long has Mr. Ruiz worked at Pinecrest Medical Center?`,o:[[`Three years`,`For the past three years… 直接說明，正確。`],[`Two years`,`兩年是職缺的最低經驗要求。`],[`Eight years`,`8 是他管理的醫師人數。`],[`One year`,`文中沒有此數字。`]],k:`細節題：數字對應`,ex:`two years（職缺要求）、eight（醫師人數）都是刻意放進選項的干擾數字。`},
+{q:`What is suggested about Mr. Ruiz?`,o:[[`He cannot attend an interview on one of the scheduled days.`,`面試期間 7/27–7/31，他 7/29 無法出席，正確。`],[`He missed the application deadline.`,`他 7 月 15 日寄信，早於 7 月 20 日截止日。`],[`He currently works in Portland.`,`文中沒有說明他工作的城市。`],[`He has no experience with reports.`,`他提到自己負責製作月報。`]],k:`雙篇推論題`,ex:`第一篇給出面試日期（7/27–7/31），第二篇說 7/29 不行，兩者對照才能得出答案。也要用日期檢查其他選項：7/15 寄出 → 沒有錯過 7/20 截止。`}
+]}
+];
+
+/* ================= 資料整理 ================= */
+const Q={},PS={};
+P5.forEach(x=>{Q[x.id]={...x,part:5}});
+PASS.forEach(p=>{PS[p.id]=p;p.qs.forEach((x,i)=>{Q[`${p.id}-${i+1}`]={...x,part:p.part,pid:p.id,bi:i,id:`${p.id}-${i+1}`}})});
+const L=`ABCD`;
+const MODES={
+p5:{name:`Part 5 單句填空`,desc:`文法與字彙，一句一題。建議每題 30 秒內作答。`,counts:[10,20,30],unit:`題`},
+p6:{name:`Part 6 段落填空`,desc:`短文中有 4 個空格，含一題句子插入題。`,counts:[1,2,3],unit:`篇`},
+p7:{name:`Part 7 閱讀測驗`,desc:`公告、郵件、簡訊、報導與雙篇閱讀。`,counts:[2,3,5],unit:`篇`},
+mix:{name:`綜合模擬`,desc:`Part 5 十題、Part 6 一篇、Part 7 兩篇，約 22 題。`,counts:[0],unit:``},
+wrong:{name:`錯題重練`,desc:`重做最近一次答錯或沒作答的題目。`,counts:[0],unit:``}
+};
+const mname=k=>MODES[k]?MODES[k].name:k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,`0`);
+const fmt=s=>`${pad(Math.floor(s/60))}:${pad(s%60)}`;
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const para=t=>t.split(`\n\n`).map(p=>`<p>${p.replace(/\n/g,`<br>`)}</p>`).join(``);
+
+/* ================= 儲存 ================= */
+const KEY=`toeic-read-v1`;
+let S={hist:[],cur:null},ui={view:`home`,mode:`p5`,count:10,filter:`all`,rv:null};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||`null`);if(d&&Array.isArray(d.hist))S={hist:d.hist,cur:d.cur||null}}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const isRight=(at,id)=>at.picks[id]===0;
+
+function lastResults(){const m={};S.hist.forEach(at=>at.qids.forEach(id=>{if(Q[id])m[id]=isRight(at,id)}));return m}
+function wrongIds(){const m=lastResults();return Object.keys(m).filter(id=>!m[id])}
+
+/* ================= 出題 ================= */
+function order(ids){const rank=id=>Q[id].part*1000+(Q[id].pid?PASS.findIndex(p=>p.id===Q[id].pid)*10+Q[id].bi:0);return ids.slice().sort((a,b)=>rank(a)-rank(b))}
+function pickPass(part,n){return shuf(PASS.filter(p=>p.part===part)).slice(0,n).flatMap(p=>p.qs.map((x,i)=>`${p.id}-${i+1}`))}
+function build(mode,count){
+ let ids=[];
+ if(mode===`p5`)ids=shuf(P5.map(x=>x.id)).slice(0,count);
+ if(mode===`p6`)ids=pickPass(6,count);
+ if(mode===`p7`)ids=pickPass(7,count);
+ if(mode===`mix`)ids=[...shuf(P5.map(x=>x.id)).slice(0,10),...pickPass(6,1),...pickPass(7,2)];
+ if(mode===`wrong`)ids=wrongIds().slice(0,30);
+ if(mode===`p5`||mode===`wrong`||mode===`mix`){const p5=ids.filter(id=>Q[id].part===5),rest=order(ids.filter(id=>Q[id].part!==5));ids=[...p5,...rest]}
+ const ord={};ids.forEach(id=>ord[id]=shuf([0,1,2,3]));
+ S.cur={mode,qids:ids,order:ord,picks:{},flags:{},i:0,secs:0};save();
+}
+
+/* ================= 共用 ================= */
+const app=document.getElementById(`app`);
+const nav=v=>{document.getElementById(`navHome`).classList.toggle(`on`,v!==`hist`);document.getElementById(`navHist`).classList.toggle(`on`,v===`hist`)};
+function modal(msg,okText,onOk,cancelText=`取消`){
+ const m=document.createElement(`div`);m.className=`mask`;
+ m.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><p>${msg}</p><div class="acts">${cancelText?`<button class="btn plain" data-x>${cancelText}</button>`:``}<button class="btn" data-ok>${okText}</button></div></div>`;
+ document.body.appendChild(m);
+ const close=()=>m.remove();
+ m.addEventListener(`click`,e=>{if(e.target===m||e.target.closest(`[data-x]`))close();if(e.target.closest(`[data-ok]`)){close();onOk&&onOk()}});
+ m.querySelector(`[data-ok]`).focus();
+}
+function partStats(atts){const r={5:[0,0],6:[0,0],7:[0,0]};atts.forEach(at=>at.qids.forEach(id=>{const q=Q[id];if(!q)return;r[q.part][1]++;if(isRight(at,id))r[q.part][0]++}));return r}
+const bars=st=>[5,6,7].map(p=>{const [c,t]=st[p],pc=t?Math.round(c/t*100):0;return `<div class="bar"><span>Part ${p}</span><i><em style="width:${pc}%"></em></i><span class="num">${t?pc+`%`:`—`}</span></div>`}).join(``);
+
+/* ================= 首頁 ================= */
+function home(){
+ ui.view=`home`;nav(`home`);
+ const wr=wrongIds().length,st=partStats(S.hist);
+ const tot=S.hist.reduce((a,at)=>a+at.qids.length,0),cor=S.hist.reduce((a,at)=>a+at.qids.filter(id=>isRight(at,id)).length,0);
+ const m=MODES[ui.mode];
+ if(!m.counts.includes(ui.count))ui.count=m.counts[0];
+ const resume=S.cur?`<div class="panel" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span>你有一份「${esc(mname(S.cur.mode)||S.cur.mode)}」還沒交卷（已答 ${Object.keys(S.cur.picks).length} / ${S.cur.qids.length} 題）。</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="resume">繼續作答</button><button class="btn ghost" id="drop">放棄</button></span></div>`:``;
+ app.innerHTML=`<div class="wrap">${resume}<div class="home"><section>
+ <h2>選擇練習範圍</h2>
+ <p class="mut" style="margin:0">題庫共 ${Object.keys(Q).length} 題原創多益閱讀題，交卷後每題都有逐選項解說、中文翻譯與重點單字。</p>
+ <div class="modes" role="radiogroup">${Object.entries(MODES).map(([k,v],i)=>`<button class="mode ${ui.mode===k?`on`:``}" data-mode="${k}" role="radio" aria-checked="${ui.mode===k}" ${k===`wrong`&&!wr?`disabled`:``}><span class="bub">${L[i]||`E`}</span><b>${v.name}${k===`wrong`?`（${wr} 題）`:``}</b><span class="mut">${v.desc}</span></button>`).join(``)}</div>
+ ${m.counts[0]?`<div class="cnt"><span>數量：</span>${m.counts.map(c=>`<button class="chip ${ui.count===c?`on`:``}" data-c="${c}">${c} ${m.unit}</button>`).join(``)}</div>`:`<div class="cnt"></div>`}
+ <button class="btn" id="go" style="min-width:180px">開始作答</button>
+ <ul class="tips"><li>作答中可按鍵盤 A–D 或 1–4 選答案，← → 切換題目。</li><li>不確定的題目可以「標記」，右側答案卷會用橘色顯示。</li></ul>
+ </section>
+ <aside class="panel"><h3>我的練習概況</h3>
+ ${S.hist.length?`<div class="figs"><div><b class="num">${S.hist.length}</b><span>練習次數</span></div><div><b class="num">${tot}</b><span>累計題數</span></div><div><b class="num">${tot?Math.round(cor/tot*100):0}%</b><span>整體正確率</span></div></div>
+ <p class="small mut" style="margin:0 0 4px">各大題正確率</p>${bars(st)}
+ <p class="small mut" style="margin:16px 0 8px">最近練習</p>
+ ${S.hist.slice(-3).reverse().map(at=>{const c=at.qids.filter(id=>isRight(at,id)).length;return `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="small">${esc(at.at)}<br>${esc(mname(at.mode)||at.mode)}</span><span style="display:flex;gap:10px;align-items:center"><b class="num">${c}/${at.qids.length}</b><button class="btn ghost" data-rv="${at.id}" style="padding:6px 12px">解說</button></span></div>`}).join(``)}`
+ :`<div class="empty" style="margin-top:12px">還沒有練習紀錄。<br>完成第一次練習後，這裡會顯示正確率與各大題表現。</div>`}
+ </aside></div></div>`;
+ app.querySelectorAll(`[data-mode]`).forEach(b=>b.onclick=()=>{ui.mode=b.dataset.mode;home()});
+ app.querySelectorAll(`[data-c]`).forEach(b=>b.onclick=()=>{ui.count=+b.dataset.c;home()});
+ app.querySelectorAll(`[data-rv]`).forEach(b=>b.onclick=()=>review(+b.dataset.rv));
+ document.getElementById(`go`).onclick=()=>{const go=()=>{build(ui.mode,ui.count);quiz()};S.cur?modal(`開始新的練習會放棄目前未交卷的作答，確定嗎？`,`開始新練習`,go):go()};
+ const r=document.getElementById(`resume`);if(r)r.onclick=quiz;
+ const d=document.getElementById(`drop`);if(d)d.onclick=()=>modal(`確定放棄這份未交卷的練習？`,`放棄`,()=>{S.cur=null;save();home()});
+}
+
+/* ================= 作答 ================= */
+let tick=null;
+function quiz(){
+ ui.view=`quiz`;nav(`quiz`);
+ const c=S.cur;if(!c){home();return}
+ clearInterval(tick);tick=setInterval(()=>{if(ui.view!==`quiz`||!S.cur){clearInterval(tick);return}S.cur.secs++;const t=document.getElementById(`tm`);if(t)t.textContent=fmt(S.cur.secs);if(S.cur.secs%5===0)save()},1000);
+ const id=c.qids[c.i],q=Q[id],o=c.order[id],n=c.i+1;
+ const numOf=qid=>{const k=c.qids.indexOf(qid);return k<0?`—`:k+1};
+ let pass=``;
+ if(q.pid){const p=PS[q.pid];let t=esc(p.text);t=t.replace(/\{(\d)\}/g,(_,b)=>{const qid=`${p.id}-${+b+1}`;return `<span class="blank ${qid===id?`cur`:``}">(${numOf(qid)})</span>`});pass=`<div class="pass" id="pass"><h4>${esc(p.title)} · Part ${p.part}</h4><div class="head">${esc(p.head)}</div>${para(t)}</div>`}
+ const stem=q.q?esc(q.q):`選出最適合填入空格 (${n}) 的答案。`;
+ const answered=Object.keys(c.picks).length;
+ app.innerHTML=`<div class="wrap">
+ <div class="qbar"><b>${esc(mname(c.mode)||``)}</b><span class="mut">已答 <span class="num">${answered}</span> / <span class="num">${c.qids.length}</span></span><span class="grow"></span><span class="timer" id="tm" aria-label="作答時間">${fmt(c.secs)}</span><button class="btn" id="sub">交卷看解說</button></div>
+ <div class="qgrid"><div>${pass}
+ <div class="qcard"><div class="qno">第 ${n} 題 <span class="tag">Part ${q.part}</span>${c.flags[id]?`<span class="tag" style="color:var(--warn);border-color:var(--warn)">已標記</span>`:``}</div>
+ <p class="stem">${stem}</p>
+ <ul class="opts">${o.map((oi,k)=>`<li><button class="opt ${c.picks[id]===oi?`on`:``}" data-k="${k}"><span class="bub">${L[k]}</span><span>${esc(q.o[oi][0])}</span></button></li>`).join(``)}</ul>
+ <div class="qnav"><button class="btn plain" id="prev" ${c.i===0?`disabled`:``}>← 上一題</button><button class="btn ghost flag ${c.flags[id]?`on`:``}" id="flag">${c.flags[id]?`取消標記`:`標記此題`}</button><span class="grow"></span>${c.i<c.qids.length-1?`<button class="btn" id="next">下一題 →</button>`:`<button class="btn" id="sub2">交卷看解說</button>`}</div>
+ </div></div>
+ <aside class="sheet"><h4>答案卷</h4><span class="small mut">點題號跳題，點圓圈直接作答</span>
+ <div class="rows">${c.qids.map((qid,k)=>`<div class="row ${k===c.i?`cur`:``} ${c.flags[qid]?`fl`:``}"><button class="n" data-j="${k}" aria-label="第 ${k+1} 題">${k+1}</button>${[0,1,2,3].map(b=>`<button class="bub ${c.picks[qid]!==undefined&&c.order[qid][b]===c.picks[qid]?`fill`:``}" data-q="${k}" data-b="${b}" aria-label="第 ${k+1} 題選 ${L[b]}">${L[b]}</button>`).join(``)}</div>`).join(``)}</div>
+ <p class="legend">橘色題號 = 已標記</p></aside></div></div>`;
+ const cur=app.querySelector(`.blank.cur`);if(cur){const box=document.getElementById(`pass`);box.scrollTop=Math.max(0,cur.offsetTop-box.offsetTop-80)}
+ app.querySelectorAll(`.opt`).forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+ app.querySelectorAll(`[data-j]`).forEach(b=>b.onclick=()=>go(+b.dataset.j));
+ app.querySelectorAll(`[data-b]`).forEach(b=>b.onclick=()=>{const k=+b.dataset.q,qid=c.qids[k];c.picks[qid]=c.order[qid][+b.dataset.b];c.i=k;save();quiz()});
+ const pv=document.getElementById(`prev`);pv.onclick=()=>go(c.i-1);
+ const nx=document.getElementById(`next`);if(nx)nx.onclick=()=>go(c.i+1);
+ document.getElementById(`flag`).onclick=()=>{c.flags[id]=!c.flags[id];save();quiz()};
+ document.getElementById(`sub`).onclick=submit;
+ const s2=document.getElementById(`sub2`);if(s2)s2.onclick=submit;
+}
+function choose(k){const c=S.cur,id=c.qids[c.i];c.picks[id]=c.order[id][k];save();quiz();const b=app.querySelector(`.opt[data-k="${k}"]`);if(b)b.focus()}
+function go(i){const c=S.cur;if(i<0||i>=c.qids.length)return;c.i=i;save();quiz();window.scrollTo({top:0})}
+function submit(){
+ const c=S.cur,left=c.qids.length-Object.keys(c.picks).length;
+ const done=()=>{clearInterval(tick);const at={id:Date.now(),at:stamp(),mode:c.mode,qids:c.qids,order:c.order,picks:c.picks,flags:c.flags,secs:c.secs};S.hist.push(at);if(S.hist.length>60)S.hist=S.hist.slice(-60);S.cur=null;save();ui.filter=`all`;review(at.id)};
+ modal(left?`還有 ${left} 題沒有作答，未作答會算錯。確定交卷嗎？`:`確定交卷並查看詳細解說？`,`交卷`,done);
+}
+document.addEventListener(`keydown`,e=>{
+ if(ui.view!==`quiz`||!S.cur||document.querySelector(`.mask`)||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toUpperCase(),m={A:0,B:1,C:2,D:3,'1':0,'2':1,'3':2,'4':3};
+ if(k in m){e.preventDefault();choose(m[k])}
+ else if(e.key===`ArrowRight`){e.preventDefault();go(S.cur.i+1)}
+ else if(e.key===`ArrowLeft`){e.preventDefault();go(S.cur.i-1)}
+});
+
+/* ================= 解說 ================= */
+function review(aid){
+ ui.view=`review`;nav(`review`);ui.rv=aid;
+ const at=S.hist.find(a=>a.id===aid);if(!at){histView();return}
+ const ids=at.qids.filter(id=>Q[id]);
+ const cor=ids.filter(id=>isRight(at,id)).length,pc=ids.length?Math.round(cor/ids.length*100):0;
+ const wrong=ids.filter(id=>at.picks[id]!==undefined&&!isRight(at,id)).length,skip=ids.filter(id=>at.picks[id]===undefined).length;
+ const st=partStats([at]),flagged=ids.filter(id=>at.flags&&at.flags[id]).length;
+ const show=id=>ui.filter===`all`||(ui.filter===`bad`&&!isRight(at,id))||(ui.filter===`flag`&&at.flags&&at.flags[id]);
+ const seen={};
+ const cards=ids.map((id,k)=>{
+  if(!show(id))return ``;
+  const q=Q[id],o=at.order[id]||[0,1,2,3],pick=at.picks[id],ok=pick===0,cls=pick===undefined?`skip`:ok?`ok`:`bad`;
+  let pass=``;
+  if(q.pid&&!seen[q.pid]){seen[q.pid]=1;const p=PS[q.pid];const t=esc(p.text).replace(/\{(\d)\}/g,(_,b)=>{const j=ids.indexOf(`${p.id}-${+b+1}`);return `<span class="blank">(${j<0?`—`:j+1})</span>`});pass=`<details class="pass rpass" open><summary><b>${esc(p.title)}</b>（Part ${p.part}）</summary><div class="head" style="margin-top:8px">${esc(p.head)}</div>${para(t)}<details class="tr"><summary>全文中文翻譯</summary>${para(esc(p.tr))}</details></details>`}
+  const stem=q.q?esc(q.q):`選出最適合填入空格 (${k+1}) 的答案。`;
+  return `${pass}<article class="rv ${cls}"><div class="qno">第 ${k+1} 題 <span class="tag">Part ${q.part}</span><span class="st">${pick===undefined?`未作答`:ok?`答對`:`答錯`}</span></div>
+  <p class="stem" style="margin:10px 0 14px">${stem}</p>
+  ${o.map((oi,b)=>{const right=oi===0,mine=oi===pick;return `<div class="ropt ${right?`right`:mine?`wrong`:``}"><span class="bub">${L[b]}</span><span class="t">${esc(q.o[oi][0])}${right?`<span class="badge">正確答案</span>`:``}${mine&&!right?`<span class="badge">你的答案</span>`:``}${mine&&right?`<span class="badge">（你答對了）</span>`:``}</span><span class="note">${esc(q.o[oi][1])}</span></div>`}).join(``)}
+  <div class="key"><b>考點：${esc(q.k)}</b><p>${esc(q.ex)}</p></div>
+  ${q.tr?`<details class="tr" open><summary>中文翻譯</summary><p style="margin:4px 0">${esc(q.tr)}</p></details>`:``}
+  ${q.v&&q.v.length?`<div class="vocab">${q.v.map(w=>`<span><b>${esc(w[0])}</b>${esc(w[1])}</span>`).join(``)}</div>`:``}
+  </article>`}).join(``);
+ app.innerHTML=`<div class="wrap">
+ <div class="panel score"><div class="big num">${cor}<small> / ${ids.length}</small></div>
+ <div><h2 style="margin-bottom:6px">${pc>=85?`表現很好，正確率 ${pc}%`:pc>=60?`正確率 ${pc}%，再加把勁`:`正確率 ${pc}%，先把解說看熟`}</h2>
+ <p class="mut" style="margin:0 0 8px">${esc(at.at)} · ${esc(mname(at.mode)||at.mode)} · 用時 <span class="num">${fmt(at.secs||0)}</span>（平均每題 <span class="num">${ids.length?Math.round((at.secs||0)/ids.length):0}</span> 秒）· 答錯 ${wrong} 題、未作答 ${skip} 題</p>
+ ${bars(st)}</div></div>
+ <div class="filters"><button class="chip ${ui.filter===`all`?`on`:``}" data-f="all">全部 ${ids.length} 題</button><button class="chip ${ui.filter===`bad`?`on`:``}" data-f="bad">只看錯題 ${wrong+skip}</button><button class="chip ${ui.filter===`flag`?`on`:``}" data-f="flag">標記的題目 ${flagged}</button><span style="flex:1"></span><button class="btn ghost" id="again">${wrong+skip?`重練這次的錯題`:`再練一次`}</button></div>
+ ${cards||`<div class="empty">這個篩選條件下沒有題目。</div>`}
+ </div>`;
+ app.querySelectorAll(`[data-f]`).forEach(b=>b.onclick=()=>{ui.filter=b.dataset.f;review(aid)});
+ document.getElementById(`again`).onclick=()=>{
+  const bad=ids.filter(id=>!isRight(at,id));
+  const start=()=>{if(bad.length){const ord={};bad.forEach(id=>ord[id]=shuf([0,1,2,3]));S.cur={mode:`wrong`,qids:bad,order:ord,picks:{},flags:{},i:0,secs:0};save();quiz()}else{ui.mode=MODES[at.mode]&&at.mode!==`wrong`?at.mode:`p5`;home()}};
+  S.cur?modal(`這會放棄目前未交卷的作答，確定嗎？`,`確定`,start):start()};
+ window.scrollTo({top:0});
+}
+
+/* ================= 紀錄 ================= */
+function histView(){
+ ui.view=`hist`;nav(`hist`);
+ const rows=S.hist.slice().reverse();
+ app.innerHTML=`<div class="wrap"><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><h2 style="margin:0">練習紀錄</h2>${rows.length?`<button class="btn ghost" id="clr">清除所有紀錄</button>`:``}</div>
+ <p class="mut">點「查看解說」可隨時回顧每一次練習的完整解說。最多保留最近 60 次。</p>
+ ${rows.length?`<div class="scroll"><table class="hist"><thead><tr><th>日期</th><th>練習範圍</th><th class="hide">用時</th><th>成績</th><th></th></tr></thead><tbody>${rows.map(at=>{const ids=at.qids.filter(id=>Q[id]),c=ids.filter(id=>isRight(at,id)).length,pc=ids.length?Math.round(c/ids.length*100):0;return `<tr><td class="num small">${esc(at.at)}</td><td>${esc(mname(at.mode)||at.mode)}</td><td class="num hide">${fmt(at.secs||0)}</td><td class="r"><b class="num">${c}/${ids.length}</b> <span class="mut num small">${pc}%</span></td><td class="r"><button class="btn ghost" data-rv="${at.id}" style="padding:6px 12px">查看解說</button></td></tr>`}).join(``)}</tbody></table></div>`
+ :`<div class="empty">還沒有練習紀錄，先到「開始練習」做一回吧。</div>`}</div>`;
+ app.querySelectorAll(`[data-rv]`).forEach(b=>b.onclick=()=>{ui.filter=`all`;review(+b.dataset.rv)});
+ const cl=document.getElementById(`clr`);if(cl)cl.onclick=()=>modal(`確定清除所有練習紀錄？錯題本也會一起清空，無法復原。`,`清除`,()=>{S.hist=[];save();histView()});
+}
+
+document.getElementById(`navHome`).onclick=()=>{clearInterval(tick);S.cur&&ui.view===`quiz`?home():home()};
+document.getElementById(`navHist`).onclick=()=>{clearInterval(tick);histView()};
+
+function start(data){
+ load();
+ if(data&&data.cur&&!S.cur)S.cur=data.cur;
+ if(data&&data.view===`quiz`&&S.cur)quiz();else home();
+ window.__ok=true;
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({cur:S.cur,view:ui.view}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
